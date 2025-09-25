@@ -1,0 +1,1373 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+app.config.ts
+app.html
+app.routes.ts
+app.spec.ts
+app.ts
+components/articles/articles-module.ts
+components/articles/articles-routing-module.ts
+components/articles/create-article/create-article.html
+components/articles/create-article/create-article.spec.ts
+components/articles/create-article/create-article.ts
+components/articles/liste-article/liste-article.html
+components/articles/liste-article/liste-article.spec.ts
+components/articles/liste-article/liste-article.ts
+components/articles/update-article/update-article.html
+components/articles/update-article/update-article.spec.ts
+components/articles/update-article/update-article.ts
+components/articles/view-article/view-article.html
+components/articles/view-article/view-article.spec.ts
+components/articles/view-article/view-article.ts
+components/auth/auth-module.ts
+components/auth/auth-routing-module.ts
+components/auth/login/login.html
+components/auth/login/login.spec.ts
+components/auth/login/login.ts
+components/auth/register/register.html
+components/auth/register/register.spec.ts
+components/auth/register/register.ts
+components/comments/comment-form/comment-form.html
+components/comments/comment-form/comment-form.spec.ts
+components/comments/comment-form/comment-form.ts
+components/comments/comment-list/comment-list.html
+components/comments/comment-list/comment-list.spec.ts
+components/comments/comment-list/comment-list.ts
+components/comments/comments-module.ts
+components/comments/comments-routing-module.ts
+components/footer/footer.html
+components/footer/footer.spec.ts
+components/footer/footer.ts
+components/header/header.html
+components/header/header.spec.ts
+components/header/header.ts
+components/home/home.html
+components/home/home.spec.ts
+components/home/home.ts
+core/guards/auth-guard.spec.ts
+core/guards/auth-guard.ts
+core/guards/layout-guard.spec.ts
+core/guards/layout-guard.ts
+core/guards/role-guard.spec.ts
+core/guards/role-guard.ts
+core/interceptors/auth-interceptor.spec.ts
+core/interceptors/auth-interceptor.ts
+core/interceptors/error-interceptor.spec.ts
+core/interceptors/error-interceptor.ts
+core/interceptors/loading-interceptor.spec.ts
+core/interceptors/loading-interceptor.ts
+core/models/api-response.ts
+core/models/article.ts
+core/models/comment.ts
+core/models/otp.ts
+core/models/role.enum.ts
+core/models/role.helper.ts
+core/models/user.ts
+core/services/article.spec.ts
+core/services/article.ts
+core/services/auth.spec.ts
+core/services/auth.ts
+core/services/comment.spec.ts
+core/services/comment.ts
+core/services/layout.spec.ts
+core/services/layout.ts
+core/services/socket.spec.ts
+core/services/socket.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="app.config.ts">
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
+
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes)
+  ]
+};
+</file>
+
+<file path="app.html">
+<app-header></app-header>
+  <router-outlet></router-outlet>
+<app-footer></app-footer>
+</file>
+
+<file path="app.routes.ts">
+import { Routes } from '@angular/router';
+import { ArticlesModule } from './components/articles/articles-module';
+import { LayoutGuard } from './core/guards/layout-guard';
+
+export const routes: Routes = [
+    { path: '', component: ArticlesModule },
+     {
+    path: 'auth',
+    loadChildren: () => import('./components/auth/auth-module').then(m => m.AuthModule),
+    canActivate: [LayoutGuard]  // ← Appliquer le guard ici
+  }
+];
+</file>
+
+<file path="app.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { App } from './app';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+    }).compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+
+  it('should render title', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, front');
+  });
+});
+</file>
+
+<file path="app.ts">
+import { Component, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { ArticlesModule } from './components/articles/articles-module';
+import { Header } from './components/header/header';
+import { Footer } from './components/footer/footer';
+
+@Component({
+  selector: 'app-root',
+  imports: [ ArticlesModule,Header,RouterOutlet,Footer ],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+})
+export class App {
+  protected readonly title = signal('front');
+}
+</file>
+
+<file path="components/articles/articles-module.ts">
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { ArticlesRoutingModule } from './articles-routing-module';
+
+
+@NgModule({
+  declarations: [],
+  imports: [
+    CommonModule,
+    ArticlesRoutingModule
+  ]
+})
+export class ArticlesModule { }
+</file>
+
+<file path="components/articles/articles-routing-module.ts">
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class ArticlesRoutingModule { }
+</file>
+
+<file path="components/articles/create-article/create-article.html">
+<p>create-article works!</p>
+</file>
+
+<file path="components/articles/create-article/create-article.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CreateArticle } from './create-article';
+
+describe('CreateArticle', () => {
+  let component: CreateArticle;
+  let fixture: ComponentFixture<CreateArticle>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CreateArticle]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(CreateArticle);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/articles/create-article/create-article.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-create-article',
+  imports: [],
+  templateUrl: './create-article.html',
+  styleUrl: './create-article.css'
+})
+export class CreateArticle {
+
+}
+</file>
+
+<file path="components/articles/liste-article/liste-article.html">
+<p>liste-article works!</p>
+</file>
+
+<file path="components/articles/liste-article/liste-article.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ListeArticle } from './liste-article';
+
+describe('ListeArticle', () => {
+  let component: ListeArticle;
+  let fixture: ComponentFixture<ListeArticle>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ListeArticle]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(ListeArticle);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/articles/liste-article/liste-article.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-liste-article',
+  imports: [],
+  templateUrl: './liste-article.html',
+  styleUrl: './liste-article.css'
+})
+export class ListeArticle {
+
+}
+</file>
+
+<file path="components/articles/update-article/update-article.html">
+<p>update-article works!</p>
+</file>
+
+<file path="components/articles/update-article/update-article.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { UpdateArticle } from './update-article';
+
+describe('UpdateArticle', () => {
+  let component: UpdateArticle;
+  let fixture: ComponentFixture<UpdateArticle>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [UpdateArticle]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(UpdateArticle);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/articles/update-article/update-article.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-update-article',
+  imports: [],
+  templateUrl: './update-article.html',
+  styleUrl: './update-article.css'
+})
+export class UpdateArticle {
+
+}
+</file>
+
+<file path="components/articles/view-article/view-article.html">
+<p>view-article works!</p>
+</file>
+
+<file path="components/articles/view-article/view-article.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ViewArticle } from './view-article';
+
+describe('ViewArticle', () => {
+  let component: ViewArticle;
+  let fixture: ComponentFixture<ViewArticle>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ViewArticle]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(ViewArticle);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/articles/view-article/view-article.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-view-article',
+  imports: [],
+  templateUrl: './view-article.html',
+  styleUrl: './view-article.css'
+})
+export class ViewArticle {
+
+}
+</file>
+
+<file path="components/auth/auth-module.ts">
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { AuthRoutingModule } from './auth-routing-module';
+
+
+@NgModule({
+  declarations: [],
+  imports: [
+    CommonModule,
+    AuthRoutingModule
+  ]
+})
+export class AuthModule { }
+</file>
+
+<file path="components/auth/auth-routing-module.ts">
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { Login } from './login/login';
+import { Register } from './register/register';
+
+const routes: Routes = [
+  { path: 'login', component: Login },
+  { path: 'register', component: Register },
+  
+  { path: '', redirectTo: 'login', pathMatch: 'full' }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class AuthRoutingModule { }
+</file>
+
+<file path="components/auth/login/login.html">
+<p>login works!</p>
+</file>
+
+<file path="components/auth/login/login.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Login } from './login';
+
+describe('Login', () => {
+  let component: Login;
+  let fixture: ComponentFixture<Login>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Login]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Login);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/auth/login/login.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-login',
+  imports: [],
+  templateUrl: './login.html',
+  styleUrl: './login.css'
+})
+export class Login {
+
+}
+</file>
+
+<file path="components/auth/register/register.html">
+<p>register works!</p>
+</file>
+
+<file path="components/auth/register/register.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Register } from './register';
+
+describe('Register', () => {
+  let component: Register;
+  let fixture: ComponentFixture<Register>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Register]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Register);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/auth/register/register.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-register',
+  imports: [],
+  templateUrl: './register.html',
+  styleUrl: './register.css'
+})
+export class Register {
+
+}
+</file>
+
+<file path="components/comments/comment-form/comment-form.html">
+<p>comment-form works!</p>
+</file>
+
+<file path="components/comments/comment-form/comment-form.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CommentForm } from './comment-form';
+
+describe('CommentForm', () => {
+  let component: CommentForm;
+  let fixture: ComponentFixture<CommentForm>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CommentForm]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(CommentForm);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/comments/comment-form/comment-form.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-comment-form',
+  imports: [],
+  templateUrl: './comment-form.html',
+  styleUrl: './comment-form.css'
+})
+export class CommentForm {
+
+}
+</file>
+
+<file path="components/comments/comment-list/comment-list.html">
+<p>comment-list works!</p>
+</file>
+
+<file path="components/comments/comment-list/comment-list.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CommentList } from './comment-list';
+
+describe('CommentList', () => {
+  let component: CommentList;
+  let fixture: ComponentFixture<CommentList>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CommentList]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(CommentList);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/comments/comment-list/comment-list.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-comment-list',
+  imports: [],
+  templateUrl: './comment-list.html',
+  styleUrl: './comment-list.css'
+})
+export class CommentList {
+
+}
+</file>
+
+<file path="components/comments/comments-module.ts">
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { CommentsRoutingModule } from './comments-routing-module';
+
+
+@NgModule({
+  declarations: [],
+  imports: [
+    CommonModule,
+    CommentsRoutingModule
+  ]
+})
+export class CommentsModule { }
+</file>
+
+<file path="components/comments/comments-routing-module.ts">
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class CommentsRoutingModule { }
+</file>
+
+<file path="components/footer/footer.html">
+<p>footer works!</p>
+</file>
+
+<file path="components/footer/footer.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Footer } from './footer';
+
+describe('Footer', () => {
+  let component: Footer;
+  let fixture: ComponentFixture<Footer>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Footer]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Footer);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/footer/footer.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-footer',
+  imports: [],
+  templateUrl: './footer.html',
+  styleUrl: './footer.css'
+})
+export class Footer {
+
+}
+</file>
+
+<file path="components/header/header.html">
+<p>header works!</p>
+</file>
+
+<file path="components/header/header.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Header } from './header';
+
+describe('Header', () => {
+  let component: Header;
+  let fixture: ComponentFixture<Header>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Header]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Header);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/header/header.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-header',
+  imports: [],
+  templateUrl: './header.html',
+  styleUrl: './header.css'
+})
+export class Header {
+
+}
+</file>
+
+<file path="components/home/home.html">
+<p>home works!</p>
+</file>
+
+<file path="components/home/home.spec.ts">
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Home } from './home';
+
+describe('Home', () => {
+  let component: Home;
+  let fixture: ComponentFixture<Home>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Home]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Home);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+</file>
+
+<file path="components/home/home.ts">
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-home',
+  imports: [],
+  templateUrl: './home.html',
+  styleUrl: './home.css'
+})
+export class Home {
+
+}
+</file>
+
+<file path="core/guards/auth-guard.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { CanActivateFn } from '@angular/router';
+
+import { authGuard } from './auth-guard';
+
+describe('authGuard', () => {
+  const executeGuard: CanActivateFn = (...guardParameters) => 
+      TestBed.runInInjectionContext(() => authGuard(...guardParameters));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(executeGuard).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/guards/auth-guard.ts">
+import { CanActivateFn } from '@angular/router';
+
+export const authGuard: CanActivateFn = (route, state) => {
+  return true;
+};
+</file>
+
+<file path="core/guards/layout-guard.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { CanActivateFn } from '@angular/router';
+
+import { layoutGuard } from './layout-guard';
+
+describe('layoutGuard', () => {
+  const executeGuard: CanActivateFn = (...guardParameters) => 
+      TestBed.runInInjectionContext(() => layoutGuard(...guardParameters));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(executeGuard).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/guards/layout-guard.ts">
+// src/app/core/guards/layout.guard.ts
+import { Injectable, inject } from '@angular/core';
+import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Layout } from '../services/layout';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class LayoutGuard implements CanActivate {
+  private layoutService = inject(Layout);
+
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+    // Routes où header/footer doivent être cachés
+    const noLayoutRoutes = ['/auth/login', '/auth/register'];
+    
+    if (noLayoutRoutes.some(noLayoutRoute => state.url.includes(noLayoutRoute))) {
+      this.layoutService.hideBoth();
+    } else {
+      this.layoutService.showBoth();
+    }
+
+    return true;
+  }
+}
+</file>
+
+<file path="core/guards/role-guard.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { CanActivateFn } from '@angular/router';
+
+import { roleGuard } from './role-guard';
+
+describe('roleGuard', () => {
+  const executeGuard: CanActivateFn = (...guardParameters) => 
+      TestBed.runInInjectionContext(() => roleGuard(...guardParameters));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(executeGuard).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/guards/role-guard.ts">
+import { CanActivateFn } from '@angular/router';
+
+export const roleGuard: CanActivateFn = (route, state) => {
+  return true;
+};
+</file>
+
+<file path="core/interceptors/auth-interceptor.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { HttpInterceptorFn } from '@angular/common/http';
+
+import { authInterceptor } from './auth-interceptor';
+
+describe('authInterceptor', () => {
+  const interceptor: HttpInterceptorFn = (req, next) => 
+    TestBed.runInInjectionContext(() => authInterceptor(req, next));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(interceptor).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/interceptors/auth-interceptor.ts">
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  return next(req);
+};
+</file>
+
+<file path="core/interceptors/error-interceptor.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { HttpInterceptorFn } from '@angular/common/http';
+
+import { errorInterceptor } from './error-interceptor';
+
+describe('errorInterceptor', () => {
+  const interceptor: HttpInterceptorFn = (req, next) => 
+    TestBed.runInInjectionContext(() => errorInterceptor(req, next));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(interceptor).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/interceptors/error-interceptor.ts">
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  return next(req);
+};
+</file>
+
+<file path="core/interceptors/loading-interceptor.spec.ts">
+import { TestBed } from '@angular/core/testing';
+import { HttpInterceptorFn } from '@angular/common/http';
+
+import { loadingInterceptor } from './loading-interceptor';
+
+describe('loadingInterceptor', () => {
+  const interceptor: HttpInterceptorFn = (req, next) => 
+    TestBed.runInInjectionContext(() => loadingInterceptor(req, next));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  it('should be created', () => {
+    expect(interceptor).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/interceptors/loading-interceptor.ts">
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
+  return next(req);
+};
+</file>
+
+<file path="core/models/api-response.ts">
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  pagination?: PaginationInfo;
+}
+
+export interface PaginationInfo {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  itemsPerPage: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
+export interface ErrorResponse {
+  success: false;
+  message: string;
+  error?: string;
+  statusCode: number;
+}
+
+export interface ValidationError {
+  field: string;
+  message: string;
+}
+</file>
+
+<file path="core/models/article.ts">
+import { User } from './user';
+
+export interface Article {
+  _id?: string;
+  title: string;
+  slug: string;
+  content: string;
+  author: string; // ObjectId
+  authorName: string;
+  imageUrl?: string;
+  tags: string[];
+  views: number;
+  likes: number;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+// Pour l'affichage avec les données complètes de l'auteur
+export interface ArticleWithAuthor extends Omit<Article, 'author'> {
+  author: User;
+}
+
+export interface ArticleCreateRequest {
+  title: string;
+  content: string;
+  imageUrl?: string;
+  tags: string[];
+}
+
+export interface ArticleUpdateRequest {
+  title?: string;
+  content?: string;
+  imageUrl?: string;
+  tags?: string[];
+}
+
+export interface ArticleListResponse {
+  articles: ArticleWithAuthor[];
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+}
+
+export interface ArticleStats {
+  views: number;
+  likes: number;
+  commentsCount: number;
+}
+</file>
+
+<file path="core/models/comment.ts">
+import { User } from './user';
+
+export interface Comment {
+  _id?: string;
+  article: string; // ObjectId
+  parent?: string; // ObjectId (pour les réponses)
+  author: string; // ObjectId
+  authorName: string;
+  content: string;
+  replies?: Comment[]; // Pour l'imbrication côté frontend
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface CommentWithAuthor extends Omit<Comment, 'author'> {
+  author: User;
+}
+
+export interface CommentCreateRequest {
+  article: string;
+  parent?: string;
+  content: string;
+}
+
+export interface CommentUpdateRequest {
+  content: string;
+}
+
+export interface CommentTree {
+  comment: CommentWithAuthor;
+  replies: CommentTree[];
+}
+</file>
+
+<file path="core/models/otp.ts">
+export interface OTP {
+  _id?: string;
+  userId: string;
+  otp: string;
+  expiresAt: Date;
+  createdAt?: Date;
+}
+
+export interface OTPVerifyRequest {
+  email: string;
+  otp: string;
+}
+
+export interface OTPGenerateRequest {
+  email: string;
+}
+
+export interface PasswordResetRequest {
+  email: string;
+  otp: string;
+  newPassword: string;
+}
+</file>
+
+<file path="core/models/role.enum.ts">
+export enum Role {
+  ADMIN = 'Admin',
+  EDITOR = 'Editor',
+  WRITER = 'Writer',
+  READER = 'Reader'
+};
+</file>
+
+<file path="core/models/role.helper.ts">
+import { Role } from './role.enum';
+
+export class RoleHelper {
+  static hasPermission(userRole: Role, requiredRole: Role): boolean {
+    const roleHierarchy = {
+      [Role.READER]: 1,
+      [Role.WRITER]: 2,
+      [Role.EDITOR]: 3,
+      [Role.ADMIN]: 4
+    };
+
+    return roleHierarchy[userRole] >= roleHierarchy[requiredRole];
+  }
+
+  static canEditArticle(userRole: Role, articleAuthorId: string, currentUserId: string): boolean {
+    // Les admins et éditeurs peuvent éditer tous les articles
+    if (userRole === Role.ADMIN || userRole === Role.EDITOR) {
+      return true;
+    }
+    
+    // Les writers ne peuvent éditer que leurs propres articles
+    if (userRole === Role.WRITER) {
+      return articleAuthorId === currentUserId;
+    }
+    
+    return false;
+  }
+
+  static canDeleteArticle(userRole: Role): boolean {
+    return userRole === Role.ADMIN;
+  }
+
+  static canManageUsers(userRole: Role): boolean {
+    return userRole === Role.ADMIN;
+  }
+
+  static canComment(userRole: Role): boolean {
+    return userRole !== Role.READER; // Tous les rôles sauf Reader peuvent commenter
+  }
+
+  static getRoleDisplayName(role: Role): string {
+    const displayNames = {
+      [Role.ADMIN]: 'Admin',
+      [Role.EDITOR]: 'Editor',
+      [Role.WRITER]: 'Writer',
+      [Role.READER]: 'Reader'
+    };
+    
+    return displayNames[role] || role;
+  }
+}
+</file>
+
+<file path="core/models/user.ts">
+import { Role } from './role.enum';
+
+export interface User {
+  _id?: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: Role;
+  refreshTokens?: RefreshToken[];
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface RefreshToken {
+  tokenHash: string;
+  createdAt: Date;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  role?: Role;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: User;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface UserUpdateRequest {
+  firstName?: string;
+  lastName?: string;
+  role?: Role;
+}
+</file>
+
+<file path="core/services/article.spec.ts">
+import { TestBed } from '@angular/core/testing';
+
+import { Article } from './article';
+
+describe('Article', () => {
+  let service: Article;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Article);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/services/article.ts">
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class Article {
+  
+}
+</file>
+
+<file path="core/services/auth.spec.ts">
+import { TestBed } from '@angular/core/testing';
+
+import { Auth } from './auth';
+
+describe('Auth', () => {
+  let service: Auth;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Auth);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/services/auth.ts">
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class Auth {
+  
+}
+</file>
+
+<file path="core/services/comment.spec.ts">
+import { TestBed } from '@angular/core/testing';
+
+import { Comment } from './comment';
+
+describe('Comment', () => {
+  let service: Comment;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Comment);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/services/comment.ts">
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class Comment {
+  
+}
+</file>
+
+<file path="core/services/layout.spec.ts">
+import { TestBed } from '@angular/core/testing';
+
+import { Layout } from './layout';
+
+describe('Layout', () => {
+  let service: Layout;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Layout);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/services/layout.ts">
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class Layout {
+  
+}
+</file>
+
+<file path="core/services/socket.spec.ts">
+import { TestBed } from '@angular/core/testing';
+
+import { Socket } from './socket';
+
+describe('Socket', () => {
+  let service: Socket;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(Socket);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});
+</file>
+
+<file path="core/services/socket.ts">
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class Socket {
+  
+}
+</file>
+
+</files>

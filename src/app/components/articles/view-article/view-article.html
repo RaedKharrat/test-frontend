@@ -1,0 +1,144 @@
+<div class="article-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="loading-animation">
+      <div class="loading-spinner"></div>
+      <div class="loading-dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <p>Loading article content...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-state">
+    <div class="error-content">
+      <div class="error-icon">⚠️</div>
+      <h2>Unable to Load Article</h2>
+      <p>{{ error }}</p>
+      <button class="btn btn-primary" (click)="navigateBack()">
+        <span class="btn-icon">←</span>
+        Back to Articles
+      </button>
+    </div>
+  </div>
+
+  <!-- Article Content -->
+  <div *ngIf="article && !loading" class="article-content">
+    <!-- Back Navigation -->
+    <nav class="article-nav">
+      <button class="btn btn-secondary" (click)="navigateBack()">
+        <span class="btn-icon">←</span>
+        Back to Articles
+      </button>
+    </nav>
+
+    <!-- Article Header -->
+    <article class="article-main">
+      <header class="article-header">
+        <div class="article-badge">Featured Article</div>
+        <h1 class="article-title">{{ article.title }}</h1>
+        
+        <div class="article-meta">
+          <div class="author-section">
+            <div class="author-avatar">
+              {{ article.authorName ? article.authorName.charAt(0) : 'A' }}
+            </div>
+            <div class="author-info">
+              <span class="author-name">{{ article.authorName || 'Anonymous' }}</span>
+              <span class="publish-date">{{ formatDate(article.createdAt) }}</span>
+            </div>
+          </div>
+          
+          <div class="article-stats">
+            <div class="stat">
+              <i class="stat-icon">👁️</i>
+              <span class="stat-value">{{ article.views || 0 }}</span>
+              <span class="stat-label">Views</span>
+            </div>
+            <div class="stat">
+              <i class="stat-icon">❤️</i>
+              <span class="stat-value">{{ article.likes || 0 }}</span>
+              <span class="stat-label">Likes</span>
+            </div>
+            <div class="stat">
+              <i class="stat-icon">⏱️</i>
+              <span class="stat-value">{{ calculateReadTime(article.content) }}</span>
+              <span class="stat-label">Min read</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Image with Error Handling -->
+        <div *ngIf="article.imageUrl" class="article-image">
+          <img 
+            [src]="article.imageUrl" 
+            [alt]="article.title" 
+            loading="lazy"
+            (error)="handleImageError($event)"
+            (load)="handleImageLoad($event)"
+            [class.loaded]="imageLoaded"
+            [class.error]="imageError"
+          />
+          <div *ngIf="imageError" class="image-fallback">
+            <div class="fallback-icon">📷</div>
+            <p>Image not available</p>
+          </div>
+          <div *ngIf="!imageLoaded && !imageError" class="image-loading">
+            <div class="loading-spinner-small"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tags -->
+      <div *ngIf="article.tags && article.tags.length > 0" class="article-tags">
+        <span *ngFor="let tag of article.tags" class="tag">{{ tag }}</span>
+      </div>
+
+      <!-- Article Body -->
+      <main class="article-body">
+        <div class="content" [innerHTML]="sanitizedContent"></div>
+      </main>
+
+      <!-- Article Footer -->
+      <footer class="article-footer">
+        <div class="action-buttons">
+          <button class="btn btn-like" [class.active]="isLiked" (click)="likeArticle()">
+            <span class="btn-icon">{{ isLiked ? '❤️' : '🤍' }}</span>
+            {{ isLiked ? 'Liked' : 'Like Article' }}
+            <span *ngIf="isLiked" class="pulse-animation"></span>
+          </button>
+          
+          <button class="btn btn-share" (click)="shareArticle()">
+            <span class="btn-icon">📤</span>
+            Share Article
+          </button>
+
+          <button class="btn btn-comments" (click)="toggleComments()">
+            <span class="btn-icon">{{ showComments ? '💬' : '💭' }}</span>
+            {{ showComments ? 'Hide Comments' : 'Show Comments' }}
+          </button>
+        </div>
+
+        <div class="article-update-info">
+          <p *ngIf="article.updatedAt && article.updatedAt !== article.createdAt">
+            Last updated on {{ formatDate(article.updatedAt) }}
+          </p>
+        </div>
+      </footer>
+    </article>
+
+    <!-- Comments Section -->
+    <section *ngIf="showComments" class="comments-section-wrapper">
+      <app-article-comments [articleId]="article._id"></app-article-comments>
+    </section>
+  </div>
+
+  <!-- Share Success Toast -->
+  <div *ngIf="shareSuccess" class="toast toast-success">
+    <span class="toast-icon">✅</span>
+    <span class="toast-message">Article link copied to clipboard!</span>
+  </div>
+</div>

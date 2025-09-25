@@ -1,0 +1,215 @@
+<div class="articles-container">
+  <!-- Header Section -->
+  <section class="articles-header">
+    <div class="container">
+      <h1 class="page-title">My Articles</h1>
+      <p class="page-subtitle">Manage and view all your published articles</p>
+      
+      <!-- Action Buttons -->
+      <div class="search-section">
+        <div class="search-box">
+          <input 
+            type="text" 
+            placeholder="Search my articles..." 
+            #searchInput
+            (keyup.enter)="searchMyArticles(searchInput.value)"
+            class="search-input"
+          >
+          <button 
+            (click)="searchMyArticles(searchInput.value)"
+            class="search-btn"
+          >
+            🔍
+          </button>
+        </div>
+        <div class="action-buttons">
+          <button 
+            (click)="loadMyArticles()" 
+            class="btn btn-secondary"
+          >
+            📚 Refresh
+          </button>
+          <button 
+            (click)="openCreateModal()" 
+            class="btn btn-primary"
+          >
+            ✏️ Create New Article
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Create Article Modal -->
+  <app-create-article 
+    *ngIf="showCreateModal"
+    (articleCreated)="onArticleCreated()"
+    (closeModal)="closeCreateModal()"
+  ></app-create-article>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-section">
+    <p>Loading your articles...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-section">
+    <div class="error-message">
+      <h3>⚠️ Oops! Something went wrong</h3>
+      <p>{{ error }}</p>
+      <button (click)="loadMyArticles()" class="btn btn-primary">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Articles Grid -->
+  <section *ngIf="!loading && !error" class="articles-grid-section">
+    <div class="container">
+      <!-- Results Info -->
+      <div class="results-info">
+        <p>Showing {{ articles.length }} of {{ totalCount }} articles</p>
+      </div>
+
+      <!-- Articles Grid -->
+      <div class="articles-grid">
+        <article *ngFor="let article of articles" class="article-card">
+          <!-- Article Image -->
+          <div class="article-image">
+            <img 
+              [src]="article.imageUrl || 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'" 
+              [alt]="article.title"
+              (error)="article.imageUrl = 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'"
+            >
+            <div class="article-overlay">
+              <span class="read-time">5 min read</span>
+              <div class="article-actions">
+                <button 
+                  class="btn-edit"
+                  [routerLink]="['/articles/edit', article._id]"
+                  title="Edit Article"
+                >
+                  ✏️
+                </button>
+                <button 
+                class="btn-edit"
+                [routerLink]="['/details-article', article._id]"
+                title="Show Article Details"
+                >
+                📄
+                </button>
+                <button 
+                  class="btn-delete"
+                  (click)="deleteArticle(article._id)"
+                  title="Delete Article"
+                >
+                  🗑️
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Article Content -->
+          <div class="article-content">
+            <!-- Tags -->
+            <div class="article-tags">
+              <span *ngFor="let tag of article.tags.slice(0, 3)" class="tag">
+                {{ tag }}
+              </span>
+              <span *ngIf="article.tags.length > 3" class="tag-more">
+                +{{ article.tags.length - 3 }} more
+              </span>
+            </div>
+
+            <!-- Title -->
+            <h3 class="article-title">
+              <a [routerLink]="['/articles', article.slug]">{{ article.title }}</a>
+            </h3>
+
+            <!-- Excerpt -->
+            <p class="article-excerpt">{{ truncateContent(article.content) }}</p>
+
+            <!-- Meta Information -->
+            <div class="article-meta">
+              <div class="author-info">
+                <div class="author-avatar">
+                  {{ article.authorName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="author-details">
+                  <span class="author-name">{{ article.authorName }}</span>
+                  <span class="article-date">{{ formatDate(article.createdAt) }}</span>
+                </div>
+              </div>
+              
+              <div class="article-stats">
+                <span class="stat views">👁️ {{ article.views }}</span>
+                <span class="stat likes">❤️ {{ article.likes }}</span>
+              </div>
+            </div>
+
+            <!-- Article Status -->
+            <div class="article-status">
+              <span class="status-badge published">Published</span>
+              <span class="last-updated">Updated {{ formatDate(article.updatedAt) }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- No Articles Message -->
+      <div *ngIf="articles.length === 0" class="no-articles">
+        <h3>You haven't published any articles yet</h3>
+        <p>Start sharing your knowledge and experiences with the world!</p>
+        <button (click)="openCreateModal()" class="btn btn-primary">Create Your First Article</button>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="articles.length > 0 && totalPages > 1" class="pagination">
+        <button 
+          (click)="previousPage()" 
+          [disabled]="currentPage === 1"
+          class="pagination-btn"
+        >
+          ← Previous
+        </button>
+        
+        <div class="pagination-numbers">
+          <button 
+            *ngFor="let page of getPageNumbers()" 
+            (click)="goToPage(page)"
+            [class.active]="page === currentPage"
+            class="page-number"
+          >
+            {{ page }}
+          </button>
+        </div>
+        
+        <button 
+          (click)="nextPage()" 
+          [disabled]="currentPage === totalPages"
+          class="pagination-btn"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Stats Section -->
+  <section *ngIf="articles.length > 0" class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>{{ totalCount }}</h3>
+          <p>Total Articles</p>
+        </div>
+        <div class="stat-card">
+          <h3>{{ getTotalViews() }}</h3>
+          <p>Total Views</p>
+        </div>
+        <div class="stat-card">
+          <h3>{{ getTotalLikes() }}</h3>
+          <p>Total Likes</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

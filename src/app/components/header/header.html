@@ -1,0 +1,121 @@
+<header class="navbar" [class.scrolled]="isScrolled">
+  <div class="nav-container">
+    <!-- Logo -->
+    <div class="nav-logo">
+      <a routerLink="/" class="logo-link" (click)="closeMenu()">
+        <div class="logo-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L28 10V22L16 30L4 22V10L16 2Z" fill="url(#logoGradient)"/>
+            <path d="M16 10L22 14V20L16 24L10 20V14L16 10Z" fill="white"/>
+            <defs>
+              <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7a6ad8"/>
+                <stop offset="100%" stop-color="#6150b0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">AngularApp</span>
+      </a>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="nav-menu" [class.active]="isMenuOpen">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a routerLink="/" 
+             routerLinkActive="active" 
+             [routerLinkActiveOptions]="{exact: true}"
+             class="nav-link"
+             (click)="closeMenu()">
+            Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/articles" 
+             routerLinkActive="active" 
+             class="nav-link"
+             (click)="closeMenu()">
+            Articles
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/my-articles" 
+             routerLinkActive="active" 
+             class="nav-link"
+             (click)="closeMenu()">
+            Mes Article
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/contact" 
+             routerLinkActive="active" 
+             class="nav-link"
+             (click)="closeMenu()">
+            Log out
+          </a>
+        </li>
+
+        <!-- Authenticated User Menu -->
+        <ng-container *ngIf="isLoggedIn && user">
+          <li class="nav-item user-menu">
+            <div class="user-dropdown">
+              <button class="user-trigger" (click)="toggleUserDropdown()">
+                <div class="user-avatar">
+                  {{ user.username?.charAt(0)?.toUpperCase() || 'U' }}
+                </div>
+                <span class="user-name">{{ user.username }}</span>
+                <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 12 12">
+                  <path d="M6 8L2 4h8L6 8Z" fill="currentColor"/>
+                </svg>
+              </button>
+              <div class="dropdown-menu" [class.active]="isUserDropdownOpen">
+                <a routerLink="/profile" class="dropdown-item" (click)="closeDropdowns()">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 8c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                  </svg>
+                  Profile
+                </a>
+                <a routerLink="/dashboard" class="dropdown-item" (click)="closeDropdowns()">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M14 2H2c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V3c0-.55-.45-1-1-1zm-1 10H3V4h10v8z"/>
+                  </svg>
+                  Dashboard
+                </a>
+                <div class="dropdown-divider"></div>
+                <button class="dropdown-item logout-btn" (click)="logout()">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M7 2h7v12H7v-1h6V3H7V2zM4.5 7.5L3 9l3 3 3-3-1.5-1.5L7 8.5V0H5v8.5L4.5 7.5z"/>
+                  </svg>
+                  Logout
+                </button>
+              </div>
+            </div>
+          </li>
+        </ng-container>
+
+        <!-- Guest User Menu -->
+        <ng-container *ngIf="!isLoggedIn">
+          <li class="nav-item auth-buttons">
+            <a routerLink="/auth/login" class="nav-link login-btn" (click)="closeMenu()">
+              Sign In
+            </a>
+            <a routerLink="/auth/register" class="nav-link register-btn" (click)="closeMenu()">
+              Sign Up
+            </a>
+          </li>
+        </ng-container>
+      </ul>
+    </nav>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" (click)="toggleMenu()" [class.active]="isMenuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" [class.active]="isMenuOpen" (click)="closeMenu()"></div>
+  </div>
+</header>

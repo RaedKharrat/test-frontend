@@ -1,0 +1,166 @@
+<div class="comments-section">
+  <h3 class="comments-title">Comments ({{ comments.length }})</h3>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-comments">
+    <div class="loading-spinner-small"></div>
+    <p>Loading comments...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-message">
+    <p>{{ error }}</p>
+    <button (click)="loadComments()" class="btn-retry">Try Again</button>
+  </div>
+
+  <!-- Add Comment Form -->
+  <form *ngIf="!loading" [formGroup]="commentForm" (ngSubmit)="onSubmit()" class="add-comment-form">
+    <div class="form-group">
+      <textarea
+        formControlName="content"
+        class="comment-textarea"
+        placeholder="Add a comment..."
+        rows="3"
+        [class.error]="commentForm.get('content')?.invalid && commentForm.get('content')?.touched"
+      ></textarea>
+      <div *ngIf="commentForm.get('content')?.invalid && commentForm.get('content')?.touched" class="error-text">
+        <div *ngIf="commentForm.get('content')?.errors?.['required']">Comment content is required</div>
+        <div *ngIf="commentForm.get('content')?.errors?.['minlength']">Comment must be at least 1 character</div>
+        <div *ngIf="commentForm.get('content')?.errors?.['maxlength']">Comment cannot exceed 1000 characters</div>
+      </div>
+    </div>
+    <button type="submit" class="btn-submit" [disabled]="commentForm.invalid">
+      Post Comment
+    </button>
+  </form>
+
+  <!-- Comments List -->
+  <div *ngIf="!loading && !error" class="comments-list">
+    <div *ngIf="comments.length === 0" class="no-comments">
+      <p>No comments yet. Be the first to comment!</p>
+    </div>
+
+    <div *ngFor="let commentTree of comments" class="comment-thread">
+      <!-- Main Comment -->
+      <div class="comment-item" *ngIf="commentTree.comment">
+        <div class="comment-header">
+          <div class="comment-author">
+            <span class="author-avatar">
+              {{ (commentTree.comment.authorName || 'Unknown User').charAt(0).toUpperCase() }}
+            </span>
+            <span class="author-name">{{ commentTree.comment.authorName || 'Unknown User' }}</span>
+          </div>
+          <span class="comment-date">{{ formatDate(commentTree.comment.createdAt) }}</span>
+        </div>
+
+        <div class="comment-content" *ngIf="editingCommentId !== commentTree.comment._id">
+          <p>{{ commentTree.comment.content }}</p>
+        </div>
+
+        <!-- Edit Comment Form -->
+        <form 
+          *ngIf="editingCommentId === commentTree.comment._id" 
+          [formGroup]="editForms.get(commentTree.comment._id)!" 
+          (ngSubmit)="onEditSubmit(commentTree.comment._id)"
+          class="edit-comment-form"
+        >
+          <textarea
+            formControlName="content"
+            class="edit-textarea"
+            rows="3"
+          ></textarea>
+          <div class="edit-actions">
+            <button type="submit" class="btn-save" [disabled]="editForms.get(commentTree.comment._id)?.invalid">Save</button>
+            <button type="button" class="btn-cancel" (click)="cancelEditing()">Cancel</button>
+          </div>
+        </form>
+
+        <div class="comment-actions">
+          <button 
+            class="btn-reply" 
+            (click)="toggleReplyForm(commentTree.comment._id)"
+          >
+            Reply
+          </button>
+          
+          <!-- Edit/Delete buttons -->
+          <div class="author-actions" *ngIf="isCommentAuthor(commentTree.comment)">
+            <button 
+              class="btn-edit" 
+              (click)="startEditing(commentTree.comment._id, commentTree.comment.content)"
+            >
+              Edit
+            </button>
+            <button 
+              class="btn-delete" 
+              (click)="deleteComment(commentTree.comment._id)"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Reply Form -->
+        <form 
+          *ngIf="showReplyForms.has(commentTree.comment._id)" 
+          [formGroup]="replyForms.get(commentTree.comment._id)!" 
+          (ngSubmit)="onReplySubmit(commentTree.comment._id)"
+          class="reply-form"
+        >
+          <textarea
+            formControlName="content"
+            class="reply-textarea"
+            placeholder="Write a reply..."
+            rows="2"
+          ></textarea>
+          <div class="reply-actions">
+            <button type="submit" class="btn-submit-reply" [disabled]="replyForms.get(commentTree.comment._id)?.invalid">
+              Post Reply
+            </button>
+            <button type="button" class="btn-cancel-reply" (click)="toggleReplyForm(commentTree.comment._id)">
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <!-- Replies -->
+        <div class="replies" *ngIf="commentTree.replies && commentTree.replies.length > 0">
+          <ng-container *ngFor="let replyTree of commentTree.replies">
+            <div class="reply-item" *ngIf="replyTree.comment">
+              <div class="comment-header">
+                <div class="comment-author">
+                  <span class="author-avatar">
+                    {{ (replyTree.comment.authorName || 'Unknown User').charAt(0).toUpperCase() }}
+                  </span>
+                  <span class="author-name">{{ replyTree.comment.authorName || 'Unknown User' }}</span>
+                </div>
+                <span class="comment-date">{{ formatDate(replyTree.comment.createdAt) }}</span>
+              </div>
+
+              <div class="comment-content">
+                <p>{{ replyTree.comment.content }}</p>
+              </div>
+
+              <div class="comment-actions">
+                <div class="author-actions" *ngIf="isCommentAuthor(replyTree.comment)">
+                  <button 
+                    class="btn-edit" 
+                    (click)="startEditing(replyTree.comment._id, replyTree.comment.content)"
+                  >
+                    Edit
+                  </button>
+                  <button 
+                    class="btn-delete" 
+                    (click)="deleteComment(replyTree.comment._id)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

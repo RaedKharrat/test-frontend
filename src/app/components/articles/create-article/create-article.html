@@ -1,0 +1,160 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal-container">
+    <!-- Modal Header -->
+    <div class="modal-header">
+      <h2 class="modal-title">Create New Article</h2>
+      <button class="close-button" (click)="onClose()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="success" class="success-message">
+      <div class="success-icon">✓</div>
+      <h3>Article Created Successfully!</h3>
+      <p>Your article has been published and is now live.</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error && !success" class="error-message">
+      <div class="error-icon">⚠️</div>
+      <p>{{ error }}</p>
+      <button class="dismiss-button" (click)="error = null">Dismiss</button>
+    </div>
+
+    <!-- Create Form -->
+    <form *ngIf="!success" [formGroup]="createForm" (ngSubmit)="onSubmit()" class="create-form">
+      
+      <!-- Title Field -->
+      <div class="form-group">
+        <label for="title" class="form-label">
+          Article Title
+          <span class="character-count">{{ titleCharacterCount }}/200</span>
+        </label>
+        <input
+          type="text"
+          id="title"
+          formControlName="title"
+          class="form-input"
+          placeholder="Enter a compelling title for your article"
+          [class.error]="title?.invalid && title?.touched"
+        >
+        <div *ngIf="title?.invalid && title?.touched" class="error-text">
+          <div *ngIf="title?.errors?.['required']">Title is required</div>
+          <div *ngIf="title?.errors?.['minlength']">Title must be at least 5 characters long</div>
+          <div *ngIf="title?.errors?.['maxlength']">Title cannot exceed 200 characters</div>
+        </div>
+      </div>
+
+      <!-- Content Field -->
+      <div class="form-group">
+        <label for="content" class="form-label">
+          Article Content
+          <span class="character-count">{{ characterCount }}/50 minimum</span>
+        </label>
+        <textarea
+          id="content"
+          formControlName="content"
+          class="form-textarea"
+          placeholder="Write your article content here... (Minimum 50 characters)"
+          rows="8"
+          [class.error]="content?.invalid && content?.touched"
+        ></textarea>
+        <div *ngIf="content?.invalid && content?.touched" class="error-text">
+          <div *ngIf="content?.errors?.['required']">Content is required</div>
+          <div *ngIf="content?.errors?.['minlength']">Content must be at least 50 characters long</div>
+        </div>
+      </div>
+
+      <!-- Image URL Field -->
+      <div class="form-group">
+        <label for="imageUrl" class="form-label">Featured Image URL (Optional)</label>
+        <input
+          type="url"
+          id="imageUrl"
+          formControlName="imageUrl"
+          class="form-input"
+          placeholder="https://example.com/image.jpg"
+          [class.error]="imageUrl?.invalid && imageUrl?.touched"
+        >
+        <div *ngIf="imageUrl?.invalid && imageUrl?.touched" class="error-text">
+          Please enter a valid URL starting with http:// or https://
+        </div>
+      </div>
+
+      <!-- Tags Field -->
+      <div class="form-group">
+        <label for="tags" class="form-label">
+          Tags
+          <span class="tag-count">{{ tags.length }} tags added</span>
+        </label>
+        <div class="tags-input-container">
+          <input
+            type="text"
+            id="tags"
+            #tagInput
+            [value]="currentTag"
+            (input)="currentTag = tagInput.value"
+            (keypress)="onTagKeyPress($event)"
+            class="tags-input"
+            placeholder="Add tags (press Enter to add)"
+          >
+          <button type="button" class="add-tag-button" (click)="addTag()">+ Add</button>
+        </div>
+        
+        <!-- Tags Display -->
+        <div *ngIf="tags.length > 0" class="tags-container">
+          <span *ngFor="let tagControl of tags.controls; let i = index" class="tag">
+            {{ tagControl.value }}
+            <button type="button" class="remove-tag" (click)="removeTag(i)">×</button>
+          </span>
+        </div>
+        <div *ngIf="tags.length === 0" class="help-text">
+          Add at least one tag to help readers find your article
+        </div>
+      </div>
+
+      <!-- Preview Section -->
+      <div class="preview-section" *ngIf="title?.value || content?.value">
+        <h4>Preview</h4>
+        <div class="preview-content">
+          <h5>{{ title?.value || 'Your article title will appear here' }}</h5>
+          <p>{{ (content?.value || 'Your article content will appear here') | slice:0:200 }}{{ content?.value?.length > 200 ? '...' : '' }}</p>
+          <div class="preview-tags" *ngIf="tags.length > 0">
+            <span *ngFor="let tagControl of tags.controls" class="preview-tag">{{ tagControl.value }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onClose()"
+          [disabled]="loading"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="createForm.invalid || tags.length === 0 || loading"
+        >
+          <span *ngIf="loading" class="loading-spinner"></span>
+          {{ loading ? 'Publishing...' : 'Publish Article' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Loading Overlay -->
+    <div *ngIf="loading" class="loading-overlay">
+      <div class="loading-content">
+        <div class="spinner"></div>
+        <p>Publishing your article...</p>
+      </div>
+    </div>
+  </div>
+</div>
