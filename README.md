@@ -1,59 +1,73 @@
-# Front
+# Angular Blog Application
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.3.
+A modern blog application built with Angular featuring article management, user authentication, and comment system.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- **User Authentication** - Login and registration system
+- **Article Management** - Create, read, update, and delete articles
+- **Comments System** - Nested comments with replies
+- **Responsive Design** - Mobile-friendly interface
+- **Search & Filtering** - Search articles by title, content, or tags
+- **Tag System** - Categorize articles with tags
+
+## Project Structure
+
+## Key Components
+
+### Articles
+- `liste-article` - Article listing with pagination and search
+- `create-article` - Modal-based article creation
+- `view-article` - Article detail view with comments
+- `my-article` - User's article management
+
+### Authentication
+- `login` - User login form
+- `register` - User registration form
+
+### Comments
+- `article-comments` - Nested comment system with replies
+
+## Services
+
+- `ArticleService` - Article CRUD operations
+- `AuthService` - Authentication management
+- `CommentService` - Comment operations
+- `LayoutService` - UI layout control
+
+## Development
 
 ```bash
+# Install dependencies
+npm install
+
+# Start development server
 ng serve
-```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
+# Build for production
 ng build
-```
+Technologies
+Angular 17+ (Standalone Components)
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+TypeScript
 
-## Running unit tests
+Reactive Forms
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+RxJS
 
-```bash
-ng test
-```
+CSS3 with modern features
 
-## Running end-to-end tests
+Features in Detail
+Modal-based article creation with live preview
 
-For end-to-end (e2e) testing, run:
+Real-time search and filtering
 
-```bash
-ng e2e
-```
+Pagination for article lists
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Image error handling with fallbacks
 
-## Additional Resources
+Loading states and error handling
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Responsive grid layouts
+
+Form validation with user feedback
